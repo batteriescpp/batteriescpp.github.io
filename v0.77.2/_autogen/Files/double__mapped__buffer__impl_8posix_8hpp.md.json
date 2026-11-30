@@ -1,0 +1,69 @@
+{
+  "abstract": false,
+  "anchor": "#file-double-mapped-buffer-impl.posix.hpp",
+  "category": "files",
+  "const": false,
+  "definition": "",
+  "explicit": false,
+  "fullname": "batteries/double_mapped_buffer_impl.posix.hpp",
+  "hasAdditionalMembers": false,
+  "hasDetails": false,
+  "includes": "\"double_mapped_buffer.posix.hpp\"",
+  "inline": false,
+  "kind": "file",
+  "language": "cpp",
+  "location": {
+    "column": 0,
+    "file": "batteries/double_mapped_buffer_impl.posix.hpp",
+    "line": 0
+  },
+  "name": "batteries/double_mapped_buffer_impl.posix.hpp",
+  "namespaces": [
+    {
+      "anchor": "",
+      "category": "namespaces",
+      "fullname": "batt",
+      "kind": "namespace",
+      "language": "cpp",
+      "name": "batt",
+      "refid": "namespacebatt",
+      "title": "batt",
+      "url": "/_autogen/Namespaces/namespacebatt/",
+      "visibility": "public"
+    }
+  ],
+  "override": false,
+  "parent": {
+    "anchor": "#dir-batteries",
+    "category": "dirs",
+    "fullname": "batteries",
+    "kind": "dir",
+    "language": "",
+    "name": "batteries",
+    "refid": "dir_af4e2857c92a31b60ebae85174ebeccb",
+    "title": "batteries",
+    "url": "/_autogen/Files/dir_af4e2857c92a31b60ebae85174ebeccb/#dir-batteries",
+    "visibility": "public"
+  },
+  "parentBreadcrumbs": [
+    {
+      "anchor": "#dir-batteries",
+      "category": "dirs",
+      "fullname": "batteries",
+      "kind": "dir",
+      "language": "",
+      "name": "batteries",
+      "refid": "dir_af4e2857c92a31b60ebae85174ebeccb",
+      "title": "batteries",
+      "url": "/_autogen/Files/dir_af4e2857c92a31b60ebae85174ebeccb/#dir-batteries",
+      "visibility": "public"
+    }
+  ],
+  "programlisting": "//######=###=##=#=#=#=#=#==#==#====#+==#+==============+==+==+==+=+==+=+=+=+=+=+=+\n// Copyright 2026 Anthony Paul Astolfi\n//\n#include \"double_mapped_buffer.posix.hpp\"\n//\n\n#include <batteries/config.hpp>\n\n#if !BATT_PLATFORM_IS_LINUX && !BATT_PLATFORM_IS_APPLE\n#error This file cannot be compiled on the current platform!\n#endif\n\n#include <batteries/buffer.hpp>\n#include <batteries/checked_cast.hpp>\n#include <batteries/require.hpp>\n#include <batteries/syscall_retry.hpp>\n\n#include <boost/interprocess/mapped_region.hpp>\n\n#include <random>\n\n#include <sys/mman.h>  // memfd_create, mmap, munmap\n#include <unistd.h>    // ftruncate\n\nnamespace batt {\n\n//==#==========+==+=+=++=+++++++++++-+-+--+----- --- -- -  -  -   -\n//\nBATT_INLINE_IMPL /*static*/ usize DoubleMappedBuffer::granularity() noexcept\n{\n    static const usize cached_ = boost::interprocess::mapped_region::get_page_size();\n    return cached_;\n}\n\n//==#==========+==+=+=++=+++++++++++-+-+--+----- --- -- -  -  -   -\n//\nBATT_INLINE_IMPL /*static*/ StatusOr<DoubleMappedBuffer> DoubleMappedBuffer::allocate(usize n) noexcept\n{\n    if (n == 0) {\n        BATT_FAIL_WITH_CODE(StatusCode::kOutOfRange);\n    }\n\n    BATT_REQUIRE_EQ(n % DoubleMappedBuffer::granularity(), usize{0}) << BATT_INSPECT(n);\n\n    static std::atomic<i64> counter_{(i64)std::random_device{}()};\n\n    const std::string shmem_obj_name = to_string(\"batt.shm.\", counter_.fetch_add(1));\n    BATT_CHECK_LT(shmem_obj_name.size(), 32);\n\n    // Create backing file to synchronize the two mirrored regions.\n    //\n    const i32 fd =\n#if BATT_PLATFORM_IS_LINUX\n        memfd_create(shmem_obj_name.c_str(), MFD_CLOEXEC);\n#else\n        shm_open(shmem_obj_name.c_str(), O_RDWR | O_CREAT | O_EXCL, 0600);\n#endif\n    BATT_REQUIRE_OK(status_from_retval(fd));\n\n#if !BATT_PLATFORM_IS_LINUX\n    shm_unlink(shmem_obj_name.c_str());\n#endif\n\n    auto close_file_on_failure = batt::finally([&] {\n        syscall_retry([fd] {\n            return ::close(fd);\n        });\n    });\n\n    // Set the size of the file.\n    //\n    BATT_REQUIRE_OK(status_from_retval(syscall_retry([fd, n] {\n#if BATT_PLATFORM_IS_LINUX\n        return ::ftruncate64(fd, BATT_CHECKED_CAST(i64, n));\n#else\n        return ::ftruncate(fd, BATT_CHECKED_CAST(off_t, n));\n#endif\n    })));\n\n    // Reserve the two back-to-back mapped regions in the current address space.\n    //\n    void* reservation = mmap(nullptr, n * 2, /*prot=*/PROT_NONE, /*flags=*/MAP_PRIVATE | MAP_ANONYMOUS,\n                             /*fd=*/-1, /*offset=*/0);\n\n    if (reservation == MAP_FAILED) {\n        BATT_REQUIRE_OK(status_from_errno(errno));\n    }\n    BATT_CHECK_NOT_NULLPTR(reservation);\n\n    // Create the DoubleMappedBuffer object.\n    //\n    DoubleMappedBuffer buffer{fd, n, 0, reservation};\n    close_file_on_failure.cancel();\n\n    BATT_REQUIRE_OK(buffer.resize(n));\n\n    return buffer;\n}\n\n//==#==========+==+=+=++=+++++++++++-+-+--+----- --- -- -  -  -   -\n//\nDoubleMappedBuffer::DoubleMappedBuffer() noexcept : memfd_{-1}, capacity_{0}, size_{0}, memory_{nullptr}\n{\n}\n\n//==#==========+==+=+=++=+++++++++++-+-+--+----- --- -- -  -  -   -\n//\nBATT_INLINE_IMPL DoubleMappedBuffer::DoubleMappedBuffer(DoubleMappedBuffer&& other) noexcept\n    : memfd_{std::exchange(other.memfd_, -1)}\n    , capacity_{std::exchange(other.capacity_, 0)}\n    , size_{std::exchange(other.size_, 0)}\n    , memory_{std::exchange(other.memory_, nullptr)}\n{\n}\n\n//==#==========+==+=+=++=+++++++++++-+-+--+----- --- -- -  -  -   -\n//\nBATT_INLINE_IMPL DoubleMappedBuffer& DoubleMappedBuffer::operator=(DoubleMappedBuffer&& other) noexcept\n{\n    if (this != &other) {\n        {\n            DoubleMappedBuffer tmp{std::move(*this)};\n        }\n        this->memfd_ = std::exchange(other.memfd_, -1);\n        this->capacity_ = std::exchange(other.capacity_, 0);\n        this->size_ = std::exchange(other.size_, 0);\n        this->memory_ = std::exchange(other.memory_, nullptr);\n    }\n    return *this;\n}\n\n//==#==========+==+=+=++=+++++++++++-+-+--+----- --- -- -  -  -   -\n//\nBATT_INLINE_IMPL DoubleMappedBuffer::~DoubleMappedBuffer() noexcept\n{\n    if (this->memfd_ != -1) {\n        i32 local_fd = std::exchange(this->memfd_, -1);\n        syscall_retry([local_fd] {\n            return ::close(local_fd);\n        });\n    }\n\n    BATT_CHECK_EQ((this->memory_ != nullptr), (this->capacity_ != 0));\n    if (this->memory_ != nullptr) {\n        void* local_ptr = std::exchange(this->memory_, nullptr);\n        usize local_capacity = std::exchange(this->capacity_, 0);\n        [[maybe_unused]] usize local_size = std::exchange(this->size_, 0);\n\n        syscall_retry([local_ptr, local_capacity] {\n            return ::munmap(local_ptr, local_capacity * 2);\n        });\n    }\n}\n\n//==#==========+==+=+=++=+++++++++++-+-+--+----- --- -- -  -  -   -\n//\nBATT_INLINE_IMPL Status DoubleMappedBuffer::resize(usize new_size) noexcept\n{\n    if (this->size_ == new_size) {\n        return OkStatus();\n    }\n\n    BATT_REQUIRE_EQ(new_size % DoubleMappedBuffer::granularity(), usize{0});\n    BATT_REQUIRE_LE(new_size, this->capacity_);\n    BATT_REQUIRE_NE(this->memfd_, -1);\n    BATT_REQUIRE_NE(this->memory_, nullptr);\n\n    this->size_ = new_size;\n\n    const auto mode = PROT_READ | PROT_WRITE;\n    const auto flags = MAP_SHARED | MAP_FIXED;\n\n    void* mirror_0 = this->memory_;\n    void* mirror_1 = advance_pointer(this->memory_, this->size_);\n\n    // Map each half of the buffer into the underlying file.\n    //\n    BATT_CHECK_EQ(mirror_0, (void*)mmap(mirror_0, this->size_, mode, flags, this->memfd_, 0))\n        << BATT_INSPECT(this->size_);\n\n    BATT_CHECK_EQ(mirror_1, (void*)mmap(mirror_1, this->size_, mode, flags, this->memfd_, 0))\n        << BATT_INSPECT(this->size_);\n\n    BATT_REQUIRE_OK(status_from_retval(syscall_retry([&] {\n        return madvise(this->memory_, this->capacity_ * 2, MADV_SEQUENTIAL);\n    })));\n\n    return OkStatus();\n}\n\n//==#==========+==+=+=++=+++++++++++-+-+--+----- --- -- -  -  -   -\n//\nBATT_INLINE_IMPL /*explicit*/ DoubleMappedBuffer::DoubleMappedBuffer(i32 fd, usize capacity, usize size,\n                                                                     void* addr) noexcept\n    : memfd_{fd}\n    , capacity_{capacity}\n    , size_{size}\n    , memory_{addr}\n{\n}\n\n}  // namespace batt",
+  "refid": "double__mapped__buffer__impl_8posix_8hpp",
+  "static": false,
+  "strong": false,
+  "title": "batteries/double_mapped_buffer_impl.posix.hpp",
+  "url": "/_autogen/Files/double__mapped__buffer__impl_8posix_8hpp/#file-double-mapped-buffer-impl.posix.hpp",
+  "visibility": "public"
+}

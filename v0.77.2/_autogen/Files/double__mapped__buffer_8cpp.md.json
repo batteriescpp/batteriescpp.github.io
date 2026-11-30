@@ -1,0 +1,55 @@
+{
+  "abstract": false,
+  "anchor": "#file-double-mapped-buffer.cpp",
+  "category": "files",
+  "const": false,
+  "definition": "",
+  "explicit": false,
+  "fullname": "batteries/double_mapped_buffer.cpp",
+  "hasAdditionalMembers": false,
+  "hasDetails": false,
+  "includes": "\"double_mapped_buffer.hpp\"",
+  "inline": false,
+  "kind": "file",
+  "language": "cpp",
+  "location": {
+    "column": 0,
+    "file": "batteries/double_mapped_buffer.cpp",
+    "line": 0
+  },
+  "name": "batteries/double_mapped_buffer.cpp",
+  "override": false,
+  "parent": {
+    "anchor": "#dir-batteries",
+    "category": "dirs",
+    "fullname": "batteries",
+    "kind": "dir",
+    "language": "",
+    "name": "batteries",
+    "refid": "dir_af4e2857c92a31b60ebae85174ebeccb",
+    "title": "batteries",
+    "url": "/_autogen/Files/dir_af4e2857c92a31b60ebae85174ebeccb/#dir-batteries",
+    "visibility": "public"
+  },
+  "parentBreadcrumbs": [
+    {
+      "anchor": "#dir-batteries",
+      "category": "dirs",
+      "fullname": "batteries",
+      "kind": "dir",
+      "language": "",
+      "name": "batteries",
+      "refid": "dir_af4e2857c92a31b60ebae85174ebeccb",
+      "title": "batteries",
+      "url": "/_autogen/Files/dir_af4e2857c92a31b60ebae85174ebeccb/#dir-batteries",
+      "visibility": "public"
+    }
+  ],
+  "programlisting": "//######=###=##=#=#=#=#=#==#==#====#+==#+==============+==+==+==+=+==+=+=+=+=+=+=+\n// Copyright 2026 Anthony Paul Astolfi\n//\n\n#include \"double_mapped_buffer.hpp\"\n//\n\n#if !BATT_HEADER_ONLY\n\n//+++++++++++-+-+--+----- --- -- -  -  -   -\n#if BATT_PLATFORM_IS_LINUX || BATT_PLATFORM_IS_APPLE\n\n#include \"double_mapped_buffer_impl.posix.hpp\"\n\n//+++++++++++-+-+--+----- --- -- -  -  -   -\n#elif BATT_PLATFORM_IS_WINDOWS\n\n#include \"double_mapped_buffer_impl.windows.hpp\"\n\n//+++++++++++-+-+--+----- --- -- -  -  -   -\n#else\n#error Implement Double_MappedBuffer for your platform!\n\n#endif  // BATT_PLATFORM_*\n\n#endif  // BATT_HEADER_ONLY",
+  "refid": "double__mapped__buffer_8cpp",
+  "static": false,
+  "strong": false,
+  "title": "batteries/double_mapped_buffer.cpp",
+  "url": "/_autogen/Files/double__mapped__buffer_8cpp/#file-double-mapped-buffer.cpp",
+  "visibility": "public"
+}
