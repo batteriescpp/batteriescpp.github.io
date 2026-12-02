@@ -1,0 +1,181 @@
+{
+  "abstract": false,
+  "anchor": "#file-double-mapped-buffer.windows.hpp",
+  "category": "files",
+  "const": false,
+  "defines": [
+    {
+      "abstract": false,
+      "anchor": "#define-batteries-double-mapped-buffer-windows-hpp",
+      "category": "defines",
+      "const": false,
+      "definition": "",
+      "explicit": false,
+      "fullname": "BATTERIES_DOUBLE_MAPPED_BUFFER_WINDOWS_HPP",
+      "hasDetails": false,
+      "inline": false,
+      "kind": "define",
+      "language": "cpp",
+      "location": {
+        "bodyFile": "batteries/double_mapped_buffer.windows.hpp",
+        "bodyStart": 5,
+        "column": 10,
+        "file": "batteries/double_mapped_buffer.windows.hpp",
+        "line": 5
+      },
+      "name": "BATTERIES_DOUBLE_MAPPED_BUFFER_WINDOWS_HPP",
+      "override": false,
+      "refid": "double__mapped__buffer_8windows_8hpp_1a251b404ae99009fff4e862a12d5c0141",
+      "static": false,
+      "strong": false,
+      "title": "BATTERIES_DOUBLE_MAPPED_BUFFER_WINDOWS_HPP",
+      "url": "/_autogen/Files/double__mapped__buffer_8windows_8hpp/#define-batteries-double-mapped-buffer-windows-hpp",
+      "visibility": "public"
+    }
+  ],
+  "definition": "",
+  "explicit": false,
+  "fullname": "batteries/double_mapped_buffer.windows.hpp",
+  "hasAdditionalMembers": false,
+  "hasDetails": false,
+  "includes": "<batteries/config.hpp>",
+  "inline": false,
+  "kind": "file",
+  "language": "cpp",
+  "location": {
+    "column": 0,
+    "file": "batteries/double_mapped_buffer.windows.hpp",
+    "line": 0
+  },
+  "name": "batteries/double_mapped_buffer.windows.hpp",
+  "namespaces": [
+    {
+      "anchor": "",
+      "category": "namespaces",
+      "fullname": "batt",
+      "kind": "namespace",
+      "language": "cpp",
+      "name": "batt",
+      "refid": "namespacebatt",
+      "title": "batt",
+      "url": "/_autogen/Namespaces/namespacebatt/",
+      "visibility": "public"
+    }
+  ],
+  "override": false,
+  "parent": {
+    "anchor": "#dir-batteries",
+    "category": "dirs",
+    "fullname": "batteries",
+    "kind": "dir",
+    "language": "",
+    "name": "batteries",
+    "refid": "dir_af4e2857c92a31b60ebae85174ebeccb",
+    "title": "batteries",
+    "url": "/_autogen/Files/dir_af4e2857c92a31b60ebae85174ebeccb/#dir-batteries",
+    "visibility": "public"
+  },
+  "parentBreadcrumbs": [
+    {
+      "anchor": "#dir-batteries",
+      "category": "dirs",
+      "fullname": "batteries",
+      "kind": "dir",
+      "language": "",
+      "name": "batteries",
+      "refid": "dir_af4e2857c92a31b60ebae85174ebeccb",
+      "title": "batteries",
+      "url": "/_autogen/Files/dir_af4e2857c92a31b60ebae85174ebeccb/#dir-batteries",
+      "visibility": "public"
+    }
+  ],
+  "programlisting": "//######=###=##=#=#=#=#=#==#==#====#+==#+==============+==+==+==+=+==+=+=+=+=+=+=+\n// Copyright 2026 Anthony Paul Astolfi\n//\n#pragma once\n#define BATTERIES_DOUBLE_MAPPED_BUFFER_WINDOWS_HPP\n\n#include <batteries/config.hpp>\n//\n#include <batteries/assert.hpp>\n#include <batteries/buffer.hpp>\n#include <batteries/case_of.hpp>\n#include <batteries/int_types.hpp>\n#include <batteries/status.hpp>\n\n#if !BATT_PLATFORM_IS_WINDOWS\nusing HANDLE = void*;\n#error This file must be built on Windows!\n#else\n#include <windows.h>\n#endif\n\n#include <variant>\n\nnamespace batt {\n\nclass MappedFileView;\n\n//=#=#==#==#===============+=+=+=+=++=++++++++++++++-++-+--+-+----+---------------\n//\nclass VMemPlaceholder\n{\n   public:\n    using Self = VMemPlaceholder;\n\n    //----- --- -- -  -  -   -\n\n    friend class MappedFileView;\n\n    friend StatusOr<VMemPlaceholder> coalesce(VMemPlaceholder&& first, VMemPlaceholder&& second) noexcept;\n\n    //----- --- -- -  -  -   -\n\n    static StatusOr<Self> allocate(usize n_bytes) noexcept;\n\n    //+++++++++++-+-+--+----- --- -- -  -  -   -\n\n    explicit VMemPlaceholder() noexcept;\n\n    VMemPlaceholder(const Self&) = delete;\n    VMemPlaceholder& operator=(const Self&) = delete;\n\n    VMemPlaceholder(Self&& other) noexcept;\n\n    ~VMemPlaceholder() noexcept;\n\n    Self& operator=(Self&& that) noexcept;\n\n    //+++++++++++-+-+--+----- --- -- -  -  -   -\n\n    bool is_valid() const noexcept;\n\n    explicit operator bool() const noexcept\n    {\n        return this->is_valid();\n    }\n\n    void* get_address() const noexcept\n    {\n        return this->addr_;\n    }\n\n    usize get_size() const noexcept\n    {\n        return this->size_;\n    }\n\n    void release_ownership() noexcept;\n\n    auto split(usize split_at_byte_offset) noexcept -> StatusOr<Self>;\n\n    //+++++++++++-+-+--+----- --- -- -  -  -   -\n   private:\n    explicit VMemPlaceholder(void* addr, usize size) noexcept;\n\n    //+++++++++++-+-+--+----- --- -- -  -  -   -\n\n    void* addr_;\n    usize size_;\n};\n\nStatusOr<VMemPlaceholder> coalesce(VMemPlaceholder&& first, VMemPlaceholder&& second) noexcept;\n\n//=#=#==#==#===============+=+=+=+=++=++++++++++++++-++-+--+-+----+---------------\n//\nclass AnonymousFileMapping\n{\n   public:\n    using Self = AnonymousFileMapping;\n\n    //----- --- -- -  -  -   -\n\n    static auto create(usize n_bytes) noexcept -> StatusOr<Self>;\n\n    //+++++++++++-+-+--+----- --- -- -  -  -   -\n\n    explicit AnonymousFileMapping() noexcept;\n\n    AnonymousFileMapping(const Self&) = delete;\n    AnonymousFileMapping& operator=(const Self&) = delete;\n\n    AnonymousFileMapping(Self&&) noexcept;\n\n    ~AnonymousFileMapping() noexcept;\n\n    auto operator=(Self&&) noexcept -> Self&;\n\n    //+++++++++++-+-+--+----- --- -- -  -  -   -\n\n    bool is_valid() const noexcept\n    {\n        return this->handle_ != nullptr;\n    }\n\n    explicit operator bool() const noexcept\n    {\n        return this->is_valid();\n    }\n\n    HANDLE get_handle() const noexcept\n    {\n        return this->handle_;\n    }\n\n    usize get_size() const noexcept\n    {\n        return this->size_;\n    }\n\n    //+++++++++++-+-+--+----- --- -- -  -  -   -\n   private:\n    explicit AnonymousFileMapping(HANDLE handle, usize size) noexcept;\n\n    //+++++++++++-+-+--+----- --- -- -  -  -   -\n\n    HANDLE handle_;\n    usize size_;\n};\n\n//=#=#==#==#===============+=+=+=+=++=++++++++++++++-++-+--+-+----+---------------\n//\nclass MappedFileView\n{\n   public:\n    using Self = MappedFileView;\n\n    //----- --- -- -  -  -   -\n\n    static auto create(const AnonymousFileMapping& file_mapping, VMemPlaceholder&& placeholder,\n                       u64 offset = 0) noexcept -> StatusOr<Self>;\n\n    //+++++++++++-+-+--+----- --- -- -  -  -   -\n\n    explicit MappedFileView() noexcept;\n\n    MappedFileView(const Self&) = delete;\n    MappedFileView& operator=(const Self&) = delete;\n\n    MappedFileView(Self&&) noexcept;\n\n    ~MappedFileView() noexcept;\n\n    auto operator=(Self&&) noexcept -> Self&;\n\n    //+++++++++++-+-+--+----- --- -- -  -  -   -\n\n    bool is_valid() const noexcept\n    {\n        return this->addr_ != nullptr;\n    }\n\n    explicit operator bool() const noexcept\n    {\n        return this->is_valid();\n    }\n\n    void* get_address() const noexcept\n    {\n        return this->addr_;\n    }\n\n    usize get_size() const noexcept\n    {\n        return this->size_;\n    }\n\n    StatusOr<VMemPlaceholder> release_to_placeholder() noexcept;\n\n    //+++++++++++-+-+--+----- --- -- -  -  -   -\n   private:\n    explicit MappedFileView(void* addr, usize size) noexcept;\n\n    //+++++++++++-+-+--+----- --- -- -  -  -   -\n\n    void* addr_;\n    usize size_;\n};\n\n//=#=#==#==#===============+=+=+=+=++=++++++++++++++-++-+--+-+----+---------------\n//\nclass DoubleMappedBuffer\n{\n   public:\n    using Self = DoubleMappedBuffer;\n\n    //----- --- -- -  -  -   -\n\n    static usize granularity() noexcept;\n\n    static StatusOr<DoubleMappedBuffer> allocate(usize n) noexcept;\n\n    //+++++++++++-+-+--+----- --- -- -  -  -   -\n\n    DoubleMappedBuffer() = default;\n\n    DoubleMappedBuffer(const DoubleMappedBuffer&) = delete;\n    DoubleMappedBuffer& operator=(const DoubleMappedBuffer&) = delete;\n\n    DoubleMappedBuffer(DoubleMappedBuffer&&) = default;\n    DoubleMappedBuffer& operator=(DoubleMappedBuffer&&) = default;\n\n    ~DoubleMappedBuffer() = default;\n\n    //+++++++++++-+-+--+----- --- -- -  -  -   -\n\n    bool is_valid() const noexcept\n    {\n        return this->mfile_.is_valid();\n    }\n\n    explicit operator bool() const noexcept\n    {\n        return this->is_valid();\n    }\n\n    usize capacity() const noexcept\n    {\n        return this->mfile_.get_size();\n    }\n\n    usize size() const noexcept\n    {\n        return this->first_view_ ? this->first_view_.get_size() : 0;\n    }\n\n    const void* data() const noexcept\n    {\n        return this->first_view_.get_address();\n    }\n\n    void* data() noexcept\n    {\n        return this->first_view_.get_address();\n    }\n\n    MutableBuffer get_mut(usize offset = 0, Optional<usize> opt_size = None) noexcept\n    {\n        return MutableBuffer{\n            advance_pointer(this->data(), offset),\n            opt_size.value_or(this->size()),\n        };\n    }\n\n    ConstBuffer get(usize offset = 0, Optional<usize> opt_size = None) const noexcept\n    {\n        return ConstBuffer{\n            advance_pointer(this->data(), offset),\n            opt_size.value_or(this->size()),\n        };\n    }\n\n    Status resize(usize new_size) noexcept;\n\n    //+++++++++++-+-+--+----- --- -- -  -  -   -\n   private:\n    explicit DoubleMappedBuffer(AnonymousFileMapping mfile, VMemPlaceholder placeholder) noexcept;\n\n    //+++++++++++-+-+--+----- --- -- -  -  -   -\n\n    AnonymousFileMapping mfile_;\n    VMemPlaceholder placeholder_;\n    MappedFileView first_view_;\n    MappedFileView second_view_;\n};\n\n}  // namespace batt\n\n#if BATT_HEADER_ONLY\n#include \"double_mapped_buffer_impl.windows.hpp\"\n#endif",
+  "publicClasses": [
+    {
+      "anchor": "",
+      "category": "classes",
+      "fullname": "batt::VMemPlaceholder",
+      "kind": "class",
+      "language": "cpp",
+      "name": "batt::VMemPlaceholder",
+      "refid": "classbatt_1_1VMemPlaceholder",
+      "title": "batt::VMemPlaceholder",
+      "url": "/_autogen/Classes/classbatt_1_1VMemPlaceholder/",
+      "visibility": "public"
+    },
+    {
+      "anchor": "",
+      "category": "classes",
+      "fullname": "batt::AnonymousFileMapping",
+      "kind": "class",
+      "language": "cpp",
+      "name": "batt::AnonymousFileMapping",
+      "refid": "classbatt_1_1AnonymousFileMapping",
+      "title": "batt::AnonymousFileMapping",
+      "url": "/_autogen/Classes/classbatt_1_1AnonymousFileMapping/",
+      "visibility": "public"
+    },
+    {
+      "anchor": "",
+      "category": "classes",
+      "fullname": "batt::MappedFileView",
+      "kind": "class",
+      "language": "cpp",
+      "name": "batt::MappedFileView",
+      "refid": "classbatt_1_1MappedFileView",
+      "title": "batt::MappedFileView",
+      "url": "/_autogen/Classes/classbatt_1_1MappedFileView/",
+      "visibility": "public"
+    },
+    {
+      "anchor": "",
+      "category": "classes",
+      "fullname": "batt::DoubleMappedBuffer",
+      "kind": "class",
+      "language": "cpp",
+      "name": "batt::DoubleMappedBuffer",
+      "refid": "classbatt_1_1DoubleMappedBuffer",
+      "title": "batt::DoubleMappedBuffer",
+      "url": "/_autogen/Classes/classbatt_1_1DoubleMappedBuffer/",
+      "visibility": "public"
+    }
+  ],
+  "publicTypes": [
+    {
+      "abstract": false,
+      "anchor": "#using-handle",
+      "category": "types",
+      "const": false,
+      "definition": "using HANDLE =  void*",
+      "explicit": false,
+      "fullname": "double_mapped_buffer.windows.hpp::HANDLE",
+      "hasDetails": false,
+      "inline": false,
+      "kind": "using",
+      "language": "cpp",
+      "location": {
+        "bodyFile": "batteries/double_mapped_buffer.windows.hpp",
+        "bodyStart": 16,
+        "column": 1,
+        "file": "batteries/double_mapped_buffer.windows.hpp",
+        "line": 16
+      },
+      "name": "HANDLE",
+      "override": false,
+      "refid": "double__mapped__buffer_8windows_8hpp_1a7df6150ad1bbae3df9ec5614813d79b5",
+      "static": false,
+      "strong": false,
+      "title": "HANDLE",
+      "type": "void *",
+      "typePlain": "void *",
+      "url": "/_autogen/Files/double__mapped__buffer_8windows_8hpp/#using-handle",
+      "visibility": "public"
+    }
+  ],
+  "refid": "double__mapped__buffer_8windows_8hpp",
+  "static": false,
+  "strong": false,
+  "title": "batteries/double_mapped_buffer.windows.hpp",
+  "url": "/_autogen/Files/double__mapped__buffer_8windows_8hpp/#file-double-mapped-buffer.windows.hpp",
+  "visibility": "public"
+}
