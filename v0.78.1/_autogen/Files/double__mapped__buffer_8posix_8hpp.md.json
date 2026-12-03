@@ -1,0 +1,113 @@
+{
+  "abstract": false,
+  "anchor": "#file-double-mapped-buffer.posix.hpp",
+  "category": "files",
+  "const": false,
+  "defines": [
+    {
+      "abstract": false,
+      "anchor": "#define-batteries-double-mapped-buffer-posix-hpp",
+      "category": "defines",
+      "const": false,
+      "definition": "",
+      "explicit": false,
+      "fullname": "BATTERIES_DOUBLE_MAPPED_BUFFER_POSIX_HPP",
+      "hasDetails": false,
+      "inline": false,
+      "kind": "define",
+      "language": "cpp",
+      "location": {
+        "bodyFile": "batteries/double_mapped_buffer.posix.hpp",
+        "bodyStart": 5,
+        "column": 10,
+        "file": "batteries/double_mapped_buffer.posix.hpp",
+        "line": 5
+      },
+      "name": "BATTERIES_DOUBLE_MAPPED_BUFFER_POSIX_HPP",
+      "override": false,
+      "refid": "double__mapped__buffer_8posix_8hpp_1a29479df480419344880b715a429a3c4c",
+      "static": false,
+      "strong": false,
+      "title": "BATTERIES_DOUBLE_MAPPED_BUFFER_POSIX_HPP",
+      "url": "/_autogen/Files/double__mapped__buffer_8posix_8hpp/#define-batteries-double-mapped-buffer-posix-hpp",
+      "visibility": "public"
+    }
+  ],
+  "definition": "",
+  "explicit": false,
+  "fullname": "batteries/double_mapped_buffer.posix.hpp",
+  "hasAdditionalMembers": false,
+  "hasDetails": false,
+  "includes": "<batteries/config.hpp>",
+  "inline": false,
+  "kind": "file",
+  "language": "cpp",
+  "location": {
+    "column": 0,
+    "file": "batteries/double_mapped_buffer.posix.hpp",
+    "line": 0
+  },
+  "name": "batteries/double_mapped_buffer.posix.hpp",
+  "namespaces": [
+    {
+      "anchor": "",
+      "category": "namespaces",
+      "fullname": "batt",
+      "kind": "namespace",
+      "language": "cpp",
+      "name": "batt",
+      "refid": "namespacebatt",
+      "title": "batt",
+      "url": "/_autogen/Namespaces/namespacebatt/",
+      "visibility": "public"
+    }
+  ],
+  "override": false,
+  "parent": {
+    "anchor": "#dir-batteries",
+    "category": "dirs",
+    "fullname": "batteries",
+    "kind": "dir",
+    "language": "",
+    "name": "batteries",
+    "refid": "dir_af4e2857c92a31b60ebae85174ebeccb",
+    "title": "batteries",
+    "url": "/_autogen/Files/dir_af4e2857c92a31b60ebae85174ebeccb/#dir-batteries",
+    "visibility": "public"
+  },
+  "parentBreadcrumbs": [
+    {
+      "anchor": "#dir-batteries",
+      "category": "dirs",
+      "fullname": "batteries",
+      "kind": "dir",
+      "language": "",
+      "name": "batteries",
+      "refid": "dir_af4e2857c92a31b60ebae85174ebeccb",
+      "title": "batteries",
+      "url": "/_autogen/Files/dir_af4e2857c92a31b60ebae85174ebeccb/#dir-batteries",
+      "visibility": "public"
+    }
+  ],
+  "programlisting": "//######=###=##=#=#=#=#=#==#==#====#+==#+==============+==+==+==+=+==+=+=+=+=+=+=+\n// Copyright 2026 Anthony Paul Astolfi\n//\n#pragma once\n#define BATTERIES_DOUBLE_MAPPED_BUFFER_POSIX_HPP\n\n#include <batteries/config.hpp>\n//\n#include <batteries/buffer.hpp>\n#include <batteries/int_types.hpp>\n#include <batteries/status.hpp>\n\nnamespace batt {\n\nclass DoubleMappedBuffer\n{\n   public:\n    static usize granularity() noexcept;\n\n    static StatusOr<DoubleMappedBuffer> allocate(usize n) noexcept;\n\n    //+++++++++++-+-+--+----- --- -- -  -  -   -\n\n    DoubleMappedBuffer() noexcept;\n\n    DoubleMappedBuffer(const DoubleMappedBuffer&) = delete;\n    DoubleMappedBuffer& operator=(const DoubleMappedBuffer&) = delete;\n\n    DoubleMappedBuffer(DoubleMappedBuffer&&) noexcept;\n    DoubleMappedBuffer& operator=(DoubleMappedBuffer&&) noexcept;\n\n    ~DoubleMappedBuffer() noexcept;\n\n    //+++++++++++-+-+--+----- --- -- -  -  -   -\n\n    bool is_valid() const noexcept\n    {\n        return this->capacity_ != 0 && this->memfd_ != -1;\n    }\n\n    explicit operator bool() const noexcept\n    {\n        return this->is_valid();\n    }\n\n    usize capacity() const noexcept\n    {\n        return this->capacity_;\n    }\n\n    usize size() const noexcept\n    {\n        return this->size_;\n    }\n\n    const void* data() const noexcept\n    {\n        return this->memory_;\n    }\n\n    void* data() noexcept\n    {\n        return this->memory_;\n    }\n\n    MutableBuffer get_mut(usize offset = 0, Optional<usize> opt_size = None) noexcept\n    {\n        return MutableBuffer{\n            advance_pointer(this->data(), offset),\n            opt_size.value_or(this->size()),\n        };\n    }\n\n    ConstBuffer get(usize offset = 0, Optional<usize> opt_size = None) const noexcept\n    {\n        return ConstBuffer{\n            advance_pointer(this->data(), offset),\n            opt_size.value_or(this->size()),\n        };\n    }\n\n    Status resize(usize new_size) noexcept;\n\n    //+++++++++++-+-+--+----- --- -- -  -  -   -\n   private:\n    explicit DoubleMappedBuffer(i32 fd, usize capacity, usize size, void* addr) noexcept;\n\n    //+++++++++++-+-+--+----- --- -- -  -  -   -\n\n    i32 memfd_;\n    usize capacity_;\n    usize size_;\n    void* memory_;\n};\n\n}  // namespace batt\n\n#if BATT_HEADER_ONLY\n#include \"double_mapped_buffer_impl.posix.hpp\"\n#endif",
+  "publicClasses": [
+    {
+      "anchor": "",
+      "category": "classes",
+      "fullname": "batt::DoubleMappedBuffer",
+      "kind": "class",
+      "language": "cpp",
+      "name": "batt::DoubleMappedBuffer",
+      "refid": "classbatt_1_1DoubleMappedBuffer",
+      "title": "batt::DoubleMappedBuffer",
+      "url": "/_autogen/Classes/classbatt_1_1DoubleMappedBuffer/",
+      "visibility": "public"
+    }
+  ],
+  "refid": "double__mapped__buffer_8posix_8hpp",
+  "static": false,
+  "strong": false,
+  "title": "batteries/double_mapped_buffer.posix.hpp",
+  "url": "/_autogen/Files/double__mapped__buffer_8posix_8hpp/#file-double-mapped-buffer.posix.hpp",
+  "visibility": "public"
+}
