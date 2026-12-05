@@ -1,5 +1,6 @@
 var releaseNavOptions = [
  "latest",
+ "v0.78.2",
  "v0.78.1",
  "v0.77.3",
  "v0.77.2",

@@ -1,0 +1,85 @@
+{
+  "abstract": false,
+  "anchor": "#file-double-mapped-buffer.hpp",
+  "category": "files",
+  "const": false,
+  "defines": [
+    {
+      "abstract": false,
+      "anchor": "#define-batteries-double-mapped-buffer-hpp",
+      "category": "defines",
+      "const": false,
+      "definition": "",
+      "explicit": false,
+      "fullname": "BATTERIES_DOUBLE_MAPPED_BUFFER_HPP",
+      "hasDetails": false,
+      "inline": false,
+      "kind": "define",
+      "language": "cpp",
+      "location": {
+        "bodyFile": "batteries/double_mapped_buffer.hpp",
+        "bodyStart": 5,
+        "column": 10,
+        "file": "batteries/double_mapped_buffer.hpp",
+        "line": 5
+      },
+      "name": "BATTERIES_DOUBLE_MAPPED_BUFFER_HPP",
+      "override": false,
+      "refid": "double__mapped__buffer_8hpp_1ab7d79990abcb2e4700f8a6fdb90d2b52",
+      "static": false,
+      "strong": false,
+      "title": "BATTERIES_DOUBLE_MAPPED_BUFFER_HPP",
+      "url": "/_autogen/Files/double__mapped__buffer_8hpp/#define-batteries-double-mapped-buffer-hpp",
+      "visibility": "public"
+    }
+  ],
+  "definition": "",
+  "explicit": false,
+  "fullname": "batteries/double_mapped_buffer.hpp",
+  "hasAdditionalMembers": false,
+  "hasDetails": false,
+  "includes": "<batteries/config.hpp>",
+  "inline": false,
+  "kind": "file",
+  "language": "cpp",
+  "location": {
+    "column": 0,
+    "file": "batteries/double_mapped_buffer.hpp",
+    "line": 0
+  },
+  "name": "batteries/double_mapped_buffer.hpp",
+  "override": false,
+  "parent": {
+    "anchor": "#dir-batteries",
+    "category": "dirs",
+    "fullname": "batteries",
+    "kind": "dir",
+    "language": "",
+    "name": "batteries",
+    "refid": "dir_af4e2857c92a31b60ebae85174ebeccb",
+    "title": "batteries",
+    "url": "/_autogen/Files/dir_af4e2857c92a31b60ebae85174ebeccb/#dir-batteries",
+    "visibility": "public"
+  },
+  "parentBreadcrumbs": [
+    {
+      "anchor": "#dir-batteries",
+      "category": "dirs",
+      "fullname": "batteries",
+      "kind": "dir",
+      "language": "",
+      "name": "batteries",
+      "refid": "dir_af4e2857c92a31b60ebae85174ebeccb",
+      "title": "batteries",
+      "url": "/_autogen/Files/dir_af4e2857c92a31b60ebae85174ebeccb/#dir-batteries",
+      "visibility": "public"
+    }
+  ],
+  "programlisting": "//######=###=##=#=#=#=#=#==#==#====#+==#+==============+==+==+==+=+==+=+=+=+=+=+=+\n// Copyright 2026 Anthony Paul Astolfi\n//\n#pragma once\n#define BATTERIES_DOUBLE_MAPPED_BUFFER_HPP\n\n#include <batteries/config.hpp>\n//\n\n//+++++++++++-+-+--+----- --- -- -  -  -   -\n#if BATT_PLATFORM_IS_LINUX || BATT_PLATFORM_IS_APPLE\n\n#include <batteries/double_mapped_buffer.posix.hpp>\n\n//+++++++++++-+-+--+----- --- -- -  -  -   -\n#elif BATT_PLATFORM_IS_WINDOWS\n\n#include <batteries/double_mapped_buffer.windows.hpp>\n\n//+++++++++++-+-+--+----- --- -- -  -  -   -\n#else\n#error Implement Double_MappedBuffer for your platform!\n#endif",
+  "refid": "double__mapped__buffer_8hpp",
+  "static": false,
+  "strong": false,
+  "title": "batteries/double_mapped_buffer.hpp",
+  "url": "/_autogen/Files/double__mapped__buffer_8hpp/#file-double-mapped-buffer.hpp",
+  "visibility": "public"
+}
